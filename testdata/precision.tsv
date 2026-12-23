@@ -1,0 +1,114 @@
+# Gloriole precision set: findings read by a person, pinned to a commit.
+# repository	commit	rule	match	tp|fp	note
+https://github.com/paritytech/revive	7c5211cbf81eed1e0944e8ab32ab8e949791eeef	add-url	Dockerfile	tp	
+https://github.com/Prismer-AI/Prismer	2dbe71feebeb53e2a54c708cac676835e08c2f24	check-cannot-fail	.github/workflows/ci.yml#lint	tp	
+https://github.com/pydantic/pydantic-ai	2268811a05ed34573210a8a9351181a4dc17b13f	check-cannot-fail	pre-download sentence-transformers	fp	a download step named after a test model, not a check
+https://github.com/typlx/chrome-grammar-fix-extension	4eb6f69580206c5555ab7dcf943c76dc91c83cab	check-cannot-fail	.gitlab-ci.yml#e2e	tp	
+https://github.com/galfrevn/aristocrat	835cf85d082b4e2e4976db6f58195d93b1dc9957	check-cannot-fail	.github/workflows/ci.yml#test	tp	
+https://github.com/openai/codex	11be221f5a8623e7a9e32b446a26106eec7ccca4	check-cannot-fail	Wait for artifact service DNS	fp	a wait step, not a check
+https://github.com/arch-hdl-lang/arch-com	671be2da6748172d45b4a79f9c5517feee9e6583	copied-rule	AGENTS.md	tp	
+https://github.com/farshidrezaei/vidonex	ae04a3a4e7e455dd3f5f8a954fd2ff0c668fa4c6	copied-rule	AGENTS.md	tp	
+https://github.com/avivgerz-hue/ghost-qa	dc728f3d00adf5b54cb3545ad5b830905b330d0a	copied-rule	AGENTS.md	tp	
+https://github.com/mikecubed/Hydra	20afb5ec69f6a63c9b01e1bf7a1300fca3de42b1	copied-rule	AGENTS.md	tp	
+https://github.com/ocftw/open-star-ter-village	c718a24a35586260612ed7a78d4a9fabc5c7fc64	copied-rule	AGENTS.md	tp	
+https://github.com/openai/codex	11be221f5a8623e7a9e32b446a26106eec7ccca4	copied-shell	.github/workflows	tp	
+https://github.com/astral-sh/uv	1bd308f6848f211c09685ee8dbc4475e12c3d0e9	copied-shell	.github/workflows	tp	
+https://github.com/AndreaGriffiths11/annotation-overlay	41a47b88f59bcc1d5aa36be1b9074d2d77c17539	copied-shell	.github/workflows/daily-repo-status.lock.yml:270	tp	
+https://github.com/russfellows/s3dlio	ee318df79a21045ac842b88fc6b87501ee052e5a	copied-shell	.github/workflows/ci.yml:51	tp	
+https://github.com/leo-aa88/aerodoppler	a65646f8b46f17408af1686b1dfaa6cddc213df4	copied-shell	.github/workflows/release.yml:172	tp	
+https://github.com/mariano-aguero/solidity-audit-mcp	e3c7d95e9a77c92fc3e723e313cd9e029c6583fd	curl-sh	.github/workflows/audit-on-demand.yml	tp	
+https://github.com/biomejs/biome	5af66f38d7608ff4590d58964513ca1e638716db	curl-sh	.github/workflows/release_js_api.yml	tp	
+https://github.com/astral-sh/uv	1bd308f6848f211c09685ee8dbc4475e12c3d0e9	curl-sh	.github/workflows/test-system.yml	tp	
+https://github.com/paritytech/revive	7c5211cbf81eed1e0944e8ab32ab8e949791eeef	curl-sh	.github/workflows/foundry.yml	tp	
+https://github.com/arch-hdl-lang/arch-com	671be2da6748172d45b4a79f9c5517feee9e6583	curl-sh	.github/workflows/release.yml	tp	
+https://github.com/MacroPower/kat	dddb922dcfabca18c280aea4f0b3687b63f74911	curl-sh-image	docker/Dockerfile.alpine	tp	
+https://github.com/Prismer-AI/Prismer	2dbe71feebeb53e2a54c708cac676835e08c2f24	curl-sh-image	docker/base/Dockerfile	tp	
+https://github.com/BrowserOperator/browser-operator-core	85da86c2a9421c44d682af0e627243b76d3df0ef	curl-sh-image	docker/Dockerfile	tp	
+https://github.com/miolamio/agent-runtime	be083c1b5c8f3511f9e1edd39888e08b2ba0521c	curl-sh-image	docker/Dockerfile	tp	
+https://github.com/russfellows/s3dlio	ee318df79a21045ac842b88fc6b87501ee052e5a	curl-sh-image	Dockerfile	tp	
+https://github.com/withastro/astro	0101b4b7a77f747cfa61b72d4dcbe4b5ec2fd74d	dead-reference	CONTRIBUTING.md	tp	moved to test/units/
+https://github.com/miolamio/agent-runtime	be083c1b5c8f3511f9e1edd39888e08b2ba0521c	dead-reference	changelog-v0.7.0.md	fp	a versioned changelog
+https://github.com/Arize-ai/arize-skills	7b96dcb4f1b6f7b4d10f82e12633c5a57ab9344f	dead-reference	scripts/extract.py	fp	an example in prose
+https://github.com/itsyogesh/relaycode	20b6f8206eed6494d0543136e2f0d920ad5f0eda	dead-reference	lib/polkadot/	fp	
+https://github.com/denoland/deno	1765cc7e12d0fc7a8a6c4f13196ac36cacf86d9c	default-permissions	.github/workflows	tp	
+https://github.com/paritytech/revive	7c5211cbf81eed1e0944e8ab32ab8e949791eeef	default-permissions	.github/workflows	tp	
+https://github.com/bbc/bug	2f947dd31f6e7e42dc2faa9cf581ef9ec9b40d52	docker-sock	docker-compose.yml	tp	
+https://github.com/jaccen/AIRoute	02ad18d75328784cb8184c90883a3e989bc8de0b	docker-sock	docker-compose.yml	tp	
+https://github.com/markcallen/env-secrets	04f180d2e0873804c611f1f4fd465f91c808b710	docker-sock	docker-compose.yaml	tp	
+https://github.com/leo-aa88/aerodoppler	a65646f8b46f17408af1686b1dfaa6cddc213df4	embedded-programs	.github/workflows/release.yml	tp	
+https://github.com/larsderidder/tether	0a5e8fc89390d383d4f5b4dfb827c5ea3128ad0a	embedded-programs	.github/workflows/release-assets.yml	tp	
+https://github.com/bitdriftlabs/blob-stream	5e13f5f1c353ff2554801778fcec51a7c4719aaa	floating-image	docker-compose.yml	tp	
+https://github.com/datopian/autoclaw.sh	d31286ab300b80cca9bf8daf8b5ce96a3a926a6e	foreign-block	AGENTS.md	tp	
+https://github.com/HavenDV/QtPackage	6ce8cefa285c24a11b9c25a328a8ad1b96266fc4	foreign-block	AGENTS.md	tp	
+https://github.com/mikecubed/Hydra	20afb5ec69f6a63c9b01e1bf7a1300fca3de42b1	full-clone	.github/workflows/quality.yml	tp	
+https://github.com/bbc/bug	2f947dd31f6e7e42dc2faa9cf581ef9ec9b40d52	full-clone	.github/workflows/ci.yml	tp	
+https://github.com/cline/cline	9989d14323e87ca176c90916100e9437751b9129	inputs-in-shell	.github/workflows/ext-vscode-ab-package.yml	tp	
+https://github.com/tosin2013/jupyter-notebook-validator-operator	57e7d5e5d1344ad9a10f73c83e133329e6190444	inputs-in-shell	.github/workflows/release-helm.yml	tp	free-text version input in run
+https://github.com/stacksjs/gitit	9bd97e65669d3daae66bfdc88bbb522f27b37e5f	inputs-in-shell	.github/workflows/buddy-bot.yml	tp	
+https://github.com/eason-dev/csp-kit	024933e27ac43b80d24b30fae1f2993dee4de513	inputs-in-shell	.github/workflows/service-monitoring.yml	tp	
+https://github.com/mokevnin/schemalens	d6883d31d045a263c7a19a61f3aad1c05db15f0a	inputs-in-shell	.github/workflows/release.yml	tp	
+https://github.com/tosin2013/jupyter-notebook-validator-operator	57e7d5e5d1344ad9a10f73c83e133329e6190444	long-chain	.github/workflows/helm-validation.yaml	tp	
+https://github.com/jeremy0dell/station	71cbc5660087fbcbb9741591dd21f66111755b75	long-chain	.github/workflows/release.yml	tp	
+https://github.com/pydantic/pydantic-ai	2268811a05ed34573210a8a9351181a4dc17b13f	long-expression	.github/workflows/pr-review-checks.yml	tp	
+https://github.com/ocftw/open-star-ter-village	c718a24a35586260612ed7a78d4a9fabc5c7fc64	long-expression	.github/workflows/pr-staging.yml	tp	
+https://github.com/Prismer-AI/Prismer	2dbe71feebeb53e2a54c708cac676835e08c2f24	missing-delivery-file	docker/docker-compose.lite.yml	tp	compose builds ../Dockerfile, which is absent
+https://github.com/leo-aa88/aerodoppler	a65646f8b46f17408af1686b1dfaa6cddc213df4	no-cache	.github/workflows/ci.yml	tp	
+https://github.com/Smith42/astroPT	fa361ae5b6631c89525429755ed3fc2b2d304eca	no-cache	.github/workflows/publish.yml	tp	
+https://github.com/brianmay/robotica-rust	7600f2f2203e9c66f0d112f46d55d2ec3340a98b	no-cancel	.github/workflows/ci.yml	tp	
+https://github.com/hughjonesd/huxtable	de0d414c935aaf40d0f1358b98efb24568a486f2	no-cancel	.github/workflows/lint.yaml	tp	
+https://github.com/thecfu/scraparr	8d96691d9a4eea9286da490cfb5d810bf495ac2b	no-gate	.forgejo/workflows/docker-build.yml	tp	
+https://github.com/valksor/kvelmo	daf1c2fff58908ff6c91655a1f0a57615c7a8810	no-gate	.github/workflows/release.yml	tp	
+https://github.com/continuedev/continue	5522c6f44ca0ac3528b37244818fbfa39b5af470	no-gate	.github/workflows/preview.yaml	tp	
+https://github.com/saveoursecrets/sdk	85e50604fe0fe0244263425dbd8bad1210f96175	no-gate	.github/workflows/release.yml	tp	
+https://github.com/ocftw/open-star-ter-village	c718a24a35586260612ed7a78d4a9fabc5c7fc64	no-gate	.github/workflows/deploy.yml	tp	
+https://github.com/dylanburkey/superfly-cms	7dd44c2bb2d1f66445c7992ecf14960844da8bfd	no-timeout	.github/workflows/ci.yml	tp	
+https://github.com/tauri-apps/tauri	98d44eefea069c2616fd97c7cb8744894ea74479	no-timeout	.github/workflows	tp	
+https://github.com/osate/osate2	37cab1bdacaab2e55db1801d7432cd57a0379639	orphan-script	releng/scripts/changelog-builder.py	tp	
+https://github.com/Laurian/context-compression-experiments-2508	1bb4cbec7c34485d5ec99e575ded90afd9fa899a	orphan-script	scripts/generate_coverage_image.py	tp	
+https://github.com/GofMan5/luxury-switchboard	a2ea5429fe733d3647f3316c31daf251f51c29ed	orphan-script	scripts/package-friend.ps1	tp	
+https://github.com/MinaProtocol/mina	ccaf27997d1b6a49799aa94ee5789b17fd750d71	orphan-script	buildkite/scripts/generate-diff.sh	fp	named in buildkite/src/Monorepo.dhall
+https://github.com/larsderidder/tether	0a5e8fc89390d383d4f5b4dfb827c5ea3128ad0a	orphan-script	scripts/deploy-dev.sh	tp	
+https://github.com/samuelnovaes/smart-tiling	4b9707959ffc0a258ee3d3ee7e3a144b50aaabc8	paper-rule	AGENTS.md	tp	
+https://github.com/Roznoshchik/Lurnby	5479480fa6f681de5524a206f4ae32932f82b81f	paper-rule	CLAUDE.md	tp	no formatter in CI
+https://github.com/prof18/Shellporter	230c71823f6c6e62081cc3b8231eba4aff4153f7	paper-rule	AGENTS.md	tp	
+https://github.com/rivosinc/opensipi	3fcfe815f7fcf49ea82e358591b9c570e65f6c32	paper-rule	CLAUDE.md	tp	no reuse lint in CI
+https://github.com/purton-tech/rust-on-nails	58002503ac14fac04ae9d9ee48eacad5a273d108	paper-rule	theme tokens	fp	design tokens, not secrets
+https://github.com/mdelapenya/biomelab	22e90a14ee1142969df12e14cbc263c26bd5f7e4	pr-write	.github/workflows/ralph.yml	tp	
+https://github.com/cmdruid/nostr-sdk	224642cf38ab27eb72079f566afbef71cdf0637d	pr-write	.github/workflows/ci.yml	tp	
+https://github.com/glossarist/iev	09f7c75e93be66d70daa5d235a753c49b084e6a9	pr-write	.github/workflows/rake.yml	tp	
+https://github.com/getsentry/sentry-python	349beee4b745df14b68c393f788208f7ee02053d	pr-write	.github/workflows/changelog-preview.yml	tp	
+https://github.com/withastro/astro	0101b4b7a77f747cfa61b72d4dcbe4b5ec2fd74d	pr-write	.github/workflows/preview-release.yml	tp	
+https://github.com/stackkit/laravel-google-cloud-scheduler	e83f7886f92cedcc876580aa75fdf17cf4ef02c7	prt-checkout	.github/workflows/run-tests.yml:66	tp	
+https://github.com/EvotecIT/homeassistant-kef	cd3924bbcc2bcc4cf1a19e0e97549d23eed43575	prt-checkout	.github/workflows/fork-pr-validation.yml:49	tp	
+https://github.com/NaverPayDev/pie	81d1ac6c1824cb30f2b6047c54b2bedb5604259d	prt-checkout	.github/workflows/validate-llms.yml:22	tp	
+https://github.com/peteromallet/Arnold	4815916805531030f062fc1c10bcc9f9cd10a40f	rule-load	arnold_pipelines/megaplan/skills/cleanup-loose-branches/SKILL.md	tp	
+https://github.com/pydantic/pydantic-ai	2268811a05ed34573210a8a9351181a4dc17b13f	rule-load	.github/workflows/AGENTS.md	tp	
+https://github.com/satoshikawato/gbdraw	62bd2884a1c39c0c45bc9af2c6dcf83bbdd129d8	rule-load	gbdraw/web/CLAUDE.md	tp	
+https://github.com/jhaizhou-ops/pinrule	2aa78c30c73c8d562db2a39730c1a8e12a5d5293	rule-load	skills/pinrule/SKILL.md	tp	
+https://github.com/Dicklesworthstone/slb	a1abf441fda1d1e1b19560ac5347f14edd9398a6	rule-load	AGENTS.md	tp	
+https://github.com/astral-sh/uv	1bd308f6848f211c09685ee8dbc4475e12c3d0e9	runner-hotspot	depot-ubuntu-latest-4	fp	Depot runners are a hosted pool
+https://github.com/biomejs/biome	5af66f38d7608ff4590d58964513ca1e638716db	runner-hotspot	depot-ubuntu-24.04-arm	fp	Depot runners are a hosted pool
+https://github.com/leo-aa88/aerodoppler	a65646f8b46f17408af1686b1dfaa6cddc213df4	runs-as-root	Dockerfile	tp	
+https://github.com/metafab/otel-gui	5ad57c68400cdd5a26cf2bc2e83d005a6d101ea9	runs-as-root	Dockerfile	tp	
+https://github.com/EnigmaCurry/rigbook	6c9ad1ab31e26589c988cc7dc8f1b76c429a5857	runs-as-root	Dockerfile	tp	
+https://github.com/decentraland/events	307d74b3ccc17b09411ba0edf08c68ba3ecf8f27	runs-as-root	Dockerfile	tp	
+https://github.com/bbc/bug	2f947dd31f6e7e42dc2faa9cf581ef9ec9b40d52	runs-as-root	src/server/Dockerfile	tp	
+https://github.com/manusa/podman-mcp-server	5fd49dbb496f74216c8c464d7c0cf84c9a9bd848	script-injection	.github/workflows/release-mcp-registry.yaml:33	tp	
+https://github.com/continuedev/continue	5522c6f44ca0ac3528b37244818fbfa39b5af470	script-injection	.github/workflows/similar-issues.yml:123	tp	issue title at line 174
+https://github.com/caretive-ai/project-careti	a319a83a09cb20f53bef58bd4292c3ddec6b03f0	script-injection	.github/workflows/trigger-jetbrains-tests.yml:27	tp	
+https://github.com/akshayturtle/ai-community-intelligence	e7041a200b7cd4ca7d21b3637bd9f13684f0ab3d	secret-in-compose	POSTGRES_PASSWORD	fp	dev placeholder value
+https://github.com/suiyuebaobao/go-proxy-pro	ec26b8a48b3514aa273f69c1e7e062f0d7cd477f	secret-in-compose	docker-compose.yml	tp	
+https://github.com/bbc/bug	2f947dd31f6e7e42dc2faa9cf581ef9ec9b40d52	secret-in-compose	SESSION_SECRET	fp	placeholder value
+https://github.com/ArchiveBox/abx-dl	c1489db12473f8869369dc170aea6a8b75e480e9	secrets-inherit	.github/workflows/ci.yml:181	tp	
+https://github.com/tauri-apps/tauri	98d44eefea069c2616fd97c7cb8744894ea74479	secrets-inherit	.github/workflows/covector-version-or-publish.yml:111	tp	
+https://github.com/withastro/astro	0101b4b7a77f747cfa61b72d4dcbe4b5ec2fd74d	secrets-inherit	.github/workflows/format.yml:10	tp	
+https://github.com/edouardArmit/zotero-hover-abstract	383383e71625eca336007c981f49c9dac3283008	secrets-inherit	.github/workflows/release.yml:14	tp	
+https://github.com/kestra-io/plugin-nats	5f6728af0905e7894484aff024eef90e1d81c270	secrets-inherit	.github/workflows/main.yml:45	tp	
+https://github.com/astral-sh/uv	1bd308f6848f211c09685ee8dbc4475e12c3d0e9	uncalled-workflow	build-release-binaries.yml	fp	called from release.yml
+https://github.com/continuedev/continue	5522c6f44ca0ac3528b37244818fbfa39b5af470	uncalled-workflow	continue-agents.yml	fp	published for other repositories to call
+https://github.com/baby-llm/baby-agent	c16b621d394dff20f2bc3405a083437e7d17f67a	unpinned-action	.github/workflows	tp	
+https://github.com/coverallsapp/coverage-reporter	4d2bb94acbde1d36601a9fc168e0351bf6aedf16	unpinned-action	.github/workflows	tp	
+https://github.com/openai/codex	11be221f5a8623e7a9e32b446a26106eec7ccca4	unused-action	.github/actions/build-codex-packages/action.yml	tp	
+https://github.com/FiredMosquito831/my-claude-code	1cf9381a9b1cf55255926466571d9e5afd6eea75	workflow-size	.github/workflows/shell-release.yml	tp	
+https://github.com/jeremy0dell/station	71cbc5660087fbcbb9741591dd21f66111755b75	workflow-size	.github/workflows/release.yml	tp	
+https://github.com/rvigo/cl	4235480d2f52a94e4d574b0a57a00ede3b512986	workflow-unreadable	.github/workflows/test_and_validations.yaml	tp	YAML broken at line 14

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gloriole</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('gloriole-theme') || 'dark';</script>
+<style>
+:root{--bg:#0f1216;--panel:#161b21;--panel2:#1c232b;--line:#2a333d;--text:#dde3ea;--dim:#8b97a5;--accent:#d8b45a;
+--high:#ef6461;--medium:#e8a33d;--low:#6aa7d8;--ok:#57b77e;--shell:#7d6bd1;--prog:#c06bd1;
+--edge:#3a4652;--fix:#a9d6b5;--sec:#e9c46a;--secb:#5c4d22;--scr:#8fd1a8;--scrb:#2c5a3e;--env:#9ec5ff;--envb:#2c4a75}
+:root[data-theme=light]{--bg:#f4f1ea;--panel:#fffdf8;--panel2:#f1ece1;--line:#ddd5c4;--text:#22262b;--dim:#6c7480;--accent:#a87b12;
+--high:#c9403d;--medium:#b96f0b;--low:#2f6fa6;--ok:#2f8a55;--shell:#6a55c4;--prog:#a44db8;
+--edge:#b9b0a0;--fix:#2f7a4a;--sec:#8a6510;--secb:#e0cf9f;--scr:#2f7a4a;--scrb:#b9dcc5;--env:#2f5f9e;--envb:#bcd0ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{margin:0;font-size:19px;letter-spacing:.5px}
+header h1 b{color:var(--accent)}
+header .repo{color:var(--dim)}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:7px 14px;border-radius:7px;cursor:pointer;font:inherit}
+nav button.on{color:var(--text);border-color:var(--line);background:var(--panel2)}
+.summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:12px 22px 4px}
+.summary .sev{font-size:22px;font-weight:600;margin-right:2px}
+.summary .sev.high{color:var(--high)}.summary .sev.medium{color:var(--medium)}.summary .sev.low{color:var(--low)}
+.summary .k{color:var(--dim);font-size:13px}
+.summary .st{color:var(--dim);font-size:13px}.summary .st b{color:var(--text);font-weight:600}
+.summary .gap{flex:0 0 1px;align-self:stretch;background:var(--line);margin:2px 4px}
+.first{padding:8px 22px 14px}
+.first h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);font-weight:500;margin:0 0 7px}
+.first .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.first .finding{margin:0;display:flex;flex-direction:column}
+.first .finding .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:13px}
+.first .finding .go{margin-top:auto;padding-top:6px}
+.first .n{font-size:12px;color:var(--dim);margin-right:6px}
+@media (max-width:1000px){.first .row{grid-template-columns:1fr}}
+.go button,.whole button{background:none;border:1px solid var(--line);color:var(--accent);border-radius:14px;padding:2px 10px;cursor:pointer;font:inherit;font-size:12px}
+.go button:hover,.whole button:hover{border-color:var(--accent)}
+.whole{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 14px 10px;font-size:12.5px;color:var(--dim)}
+.whole button{color:var(--text);display:inline-flex;gap:6px;align-items:center}
+.whole button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+svg .node.high rect{fill:color-mix(in srgb,var(--high) 12%,var(--panel2))}
+svg .node.medium rect{fill:color-mix(in srgb,var(--medium) 12%,var(--panel2))}
+svg .node.low rect{fill:color-mix(in srgb,var(--low) 9%,var(--panel2))}
+svg .cnt circle{stroke:var(--panel);stroke-width:2}
+svg .cnt text{font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle}
+svg .node.flash rect{animation:flash 1.2s ease 2}
+@keyframes flash{50%{stroke:var(--accent);stroke-width:4}}
+main{padding:0 22px 40px}
+section{display:none}section.on{display:block}
+.map{display:grid;grid-template-columns:330px 1fr;gap:14px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 190px);overflow:auto;padding-right:4px}
+.wf{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.wf.on{border-color:var(--accent)}
+.wf .n{display:flex;justify-content:space-between;gap:8px}
+.wf .n span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf .f{color:var(--dim);font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.badges{display:inline-flex;gap:4px}
+.b{font-size:11px;padding:0 6px;border-radius:9px;font-weight:600}
+.b.high{background:#ef646133;color:var(--high)}.b.medium{background:#e8a33d33;color:var(--medium)}.b.low{background:#6aa7d833;color:var(--low)}
+.canvas{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:calc(100vh - 190px)}
+.canvas h2{margin:0;padding:12px 14px 4px;font-size:16px}
+.canvas .sub{padding:0 14px 8px;color:var(--dim);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:1px 7px;border:1px solid var(--line);border-radius:10px;color:var(--dim);background:var(--panel2)}
+.chip.sec{color:var(--sec);border-color:var(--secb)}.chip.scr{color:var(--scr);border-color:var(--scrb)}.chip.env{color:var(--env);border-color:var(--envb)}
+svg text{fill:var(--text);font-size:12px}
+svg .node rect{fill:var(--panel2);stroke:var(--line);stroke-width:1.2;rx:7}
+svg .node.high rect{stroke:var(--high)}svg .node.medium rect{stroke:var(--medium)}svg .node.low rect{stroke:var(--low)}
+svg .node.sel rect{stroke:var(--accent);stroke-width:2.2}
+svg .node.dim{opacity:.35}
+svg .node{cursor:pointer}
+svg .node .s{fill:var(--dim);font-size:11px}
+svg path.e{fill:none;stroke:var(--edge);stroke-width:1.4}
+svg path.e.hl{stroke:var(--accent)}
+svg path.e.dim{opacity:.25}
+svg path.e.wait{stroke-dasharray:4 4;opacity:.6}
+svg .node.idle rect{stroke-dasharray:5 4}
+svg .node.job rect{fill:var(--panel)}
+.wf.del{border-style:dashed}
+.kind{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:4px}
+.detail{border-top:1px solid var(--line);padding:12px 14px}
+.detail h3{margin:0 0 6px;font-size:15px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:13px;margin-bottom:10px}
+.kv div:nth-child(odd){color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.filters{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.filters button{background:var(--panel);border:1px solid var(--line);color:var(--dim);padding:5px 11px;border-radius:16px;cursor:pointer;font:inherit;font-size:13px}
+.filters button.on{color:var(--text);border-color:var(--accent)}
+.finding{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--low);border-radius:7px;padding:10px 12px;margin-bottom:8px}
+.finding.high{border-left-color:var(--high)}.finding.medium{border-left-color:var(--medium)}
+.finding .t{font-weight:600}
+.newchip{display:inline-block;margin-left:8px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;background:var(--accent);color:var(--bg);vertical-align:1px}
+.trend{display:inline-flex;align-items:flex-end;gap:2px;height:28px;vertical-align:middle;margin-right:8px}
+.trend i{display:flex;flex-direction:column-reverse;width:5px;height:100%;justify-content:flex-start}
+.trend i b{display:block}
+#changes{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim)}#changes:hover{color:var(--accent)}
+.fixed{border-left-color:var(--ok,#4caf50);opacity:.85}
+.fixed .t{text-decoration:line-through;text-decoration-color:var(--dim)}
+.finding .w{color:var(--dim);font-size:12px;margin:2px 0 4px}
+.finding .d{margin:3px 0}
+.finding .x{color:var(--fix)}
+.finding .x:before{content:"Fix: ";color:var(--dim)}
+.layer{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-left:8px}
+.empty{color:var(--dim);padding:20px}
+header a.new,header button.theme{background:none;border:1px solid var(--line);color:var(--dim);border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px;text-decoration:none}
+header a.new{display:none}
+.guards{margin:4px 0 22px}
+.guards h3{margin:0 0 4px;font-size:15px}
+.guards p{color:var(--dim);margin:0 0 10px}
+.gs{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap;display:inline-block}
+.gs.enforced{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.gs.advisory{color:var(--medium);border-color:color-mix(in srgb,var(--medium) 45%,var(--line))}
+.gs.paper{color:var(--high);border-color:color-mix(in srgb,var(--high) 45%,var(--line))}
+.gs.outside{color:var(--dim)}
+button.gs{background:none;cursor:pointer;font:inherit;font-size:12px}
+.meter{display:inline-block;width:90px;height:7px;border-radius:4px;background:var(--panel2);overflow:hidden;vertical-align:1px;margin-right:6px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);padding:0 14px 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Gloriole</b></h1><span class="repo" id="repo"></span>
+  <nav>
+    <button data-tab="map" class="on">Map</button>
+    <button data-tab="findings">Findings</button>
+    <button data-tab="rules">Rules</button>
+  </nav>
+  <a class="new" id="newscan" href="/">← New scan</a>
+  <button class="theme" id="theme"></button>
+</header>
+<div class="summary" id="summary"></div>
+<div class="first" id="first"></div>
+<main>
+  <section id="tab-map" class="on">
+    <div class="map">
+      <div class="list" id="wflist"></div>
+      <div class="canvas" id="canvas"></div>
+    </div>
+  </section>
+  <section id="tab-findings">
+    <div class="filters" id="filters"></div>
+    <div id="flist"></div>
+  </section>
+  <section id="tab-rules">
+    <div class="guards" id="guards"></div>
+    <h3 style="margin:0 0 4px;font-size:15px">Rule and document files</h3>
+    <p style="color:var(--dim);margin:0 0 10px">Files written for people and agents. Agent files are loaded on every task, so each order in them applies everywhere.</p>
+    <table id="rtable"></table>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const R = JSON.parse(document.getElementById('data').textContent);
+// Go writes empty lists as null.
+R.history ||= []; R.fixed ||= []; R.workflows ||= []; R.findings ||= []; R.rules ||= []; R.actions ||= []; R.guards ||= []; R.delivery ||= [];
+R.workflows.forEach(w => { w.jobs ||= []; w.triggers ||= []; w.jobs.forEach(j => { j.steps ||= []; }); });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('en');
+const pl = (n, w) => fmt(n) + ' ' + w + (n === 1 ? '' : 's');
+const rank = {high:0, medium:1, low:2};
+
+// Served by "gloriole" (not opened as a file): offer a way back.
+if (location.protocol.startsWith('http')) $('#newscan').style.display = 'inline-block';
+const themeBtn = $('#theme');
+const paintTheme = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'light' ? '☾ Night' : '☀ Day'; };
+themeBtn.onclick = () => {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t; localStorage.setItem('gloriole-theme', t); paintTheme();
+};
+paintTheme();
+$('#repo').textContent = R.repo + ' · ' + fmt(R.files) + ' files · ' + new Date(R.generated).toLocaleString();
+document.title = 'Gloriole · ' + R.repo;
+const T = R.totals;
+const st = (v, k) => `<span class="st"><b>${v}</b> ${k}</span>`;
+$('#summary').innerHTML = ['high', 'medium', 'low'].map(s => `<span><span class="sev ${s}">${T[s]}</span><span class="k">${s}</span></span>`).join('') +
+  '<span class="gap"></span>' +
+  st(R.workflows.length, R.workflows.length === 1 ? 'pipeline' : 'pipelines') + st(fmt(T.workflowLines), `lines of CI, ${fmt(T.inlineLines)} of them shell`) +
+  st(T.programs, 'programs inside YAML') + st(T.ruleFiles, 'rule & doc files') +
+  st(T.autoImperatives, 'orders agents load') + st(T.missingRefs, 'dead references') +
+  (T.guards ? `<span class="st" title="Rules for agents that a CI job actually checks on every change"><b>${T.guardsEnforced} of ${T.guards}</b> agent rules checked by CI</span>` : '') + trend();
+
+// The trend over the kept scans and what changed since the last different one.
+function trend() {
+  const H = R.history.slice(-40);
+  if (H.length < 2 && !R.since) return '';
+  const max = Math.max(1, ...H.map(s => s.high + s.medium + s.low));
+  const day = t => new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  const bars = H.map(s => `<i title="${esc(new Date(s.time).toLocaleString())}${s.commit ? ' · ' + s.commit.slice(0, 8) : ''}: ${s.high} high, ${s.medium} medium, ${s.low} low">` +
+    ['high', 'medium', 'low'].map(k => `<b style="height:${100 * s[k] / max}%;background:var(--${k})"></b>`).join('') + '</i>').join('');
+  const nNew = R.findings.filter(f => f.new).length;
+  return `<span class="st" style="margin-left:auto"><span class="trend">${bars}</span>` +
+    (R.since ? `<a href="#" id="changes"><b>${nNew}</b> new · <b>${R.fixed.length}</b> fixed</a> since ${day(R.since)}` : pl(H.length, 'scan') + ' kept') + '</span>';
+}
+
+// Where a finding sits: every "file#job" it names, or its file.
+const places = f => (f.where && f.where.length ? f.where : [f.file + (f.job ? '#' + f.job : '')])
+  .map(p => { const i = p.indexOf('#'); return i < 0 ? {file: p, job: null} : {file: p.slice(0, i), job: p.slice(i + 1)}; });
+const wfFiles = new Set(R.workflows.map(w => w.file));
+const delFiles = new Set(R.delivery.map(d => d.file));
+const onMap = f => places(f).find(p => wfFiles.has(p.file) || delFiles.has(p.file));
+
+// Fix first: worst severity, then what breaks or exposes before what is
+// slow or untidy, then how much it spans; one finding per rule.
+const sevW = {high: 100, medium: 30, low: 5}, layerW = {danger: 10, paper: 8, hanging: 6, tangle: 4, slow: 3};
+const score = f => sevW[f.sev] + layerW[f.layer] + Math.min(places(f).length, 10);
+const firsts = [], seenRule = new Set();
+[...R.findings].sort((a, b) => score(b) - score(a)).forEach(f => {
+  if (firsts.length < 3 && !seenRule.has(f.rule)) { seenRule.add(f.rule); firsts.push(f); }
+});
+$('#first').innerHTML = firsts.length ? '<h2>Fix first</h2><div class="row">' + firsts.map((f, i) => card(f, i + 1)).join('') + '</div>' : '';
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab));
+});
+
+const byFile = {}, byJob = {}, whole = {};
+R.findings.forEach(f => {
+  const seen = new Set();
+  places(f).forEach(p => {
+    if (!seen.has(p.file)) { seen.add(p.file); (byFile[p.file] ||= []).push(f); }
+    if (p.job) { const k = p.file + '#' + p.job; if (!(byJob[k] ||= []).includes(f)) byJob[k].push(f); }
+    else if (!(whole[p.file] ||= []).includes(f)) whole[p.file].push(f);
+  });
+});
+function badges(fs) {
+  const c = {high:0, medium:0, low:0};
+  fs.forEach(f => c[f.sev]++);
+  return '<span class="badges">' + ['high','medium','low'].filter(s => c[s]).map(s => `<span class="b ${s}">${c[s]}</span>`).join('') + '</span>';
+}
+function worst(fs) { let w = null; fs.forEach(f => { if (w === null || rank[f.sev] < rank[w]) w = f.sev; }); return w || ''; }
+
+// ---- map: the territory list
+const forge = {github: 'GitHub', gitea: 'Gitea', forgejo: 'Forgejo', gitlab: 'GitLab'};
+const shortFile = w => w.kind === 'gitlab' ? (w.files?.length > 1 ? w.file + ' + ' + pl(w.files.length - 1, 'include') : w.file) : w.file.replace(/^\.(github|gitea|forgejo)\/workflows\//, '');
+const maxLines = Math.max(1, ...R.workflows.map(w => w.lines));
+const wfs = [...R.workflows].sort((a, b) => b.lines - a.lines);
+let current = null, selJob = null, flashJob = null;
+function drawList() {
+  $('#wflist').innerHTML = wfs.map((w, i) => {
+    const fs = byFile[w.file] || [];
+    const width = Math.max(4, 100 * w.lines / maxLines);
+    const sh = 100 * w.inlineLines / Math.max(1, w.lines);
+    return `<div class="wf ${w === current ? 'on' : ''}" data-i="${i}">
+      <div class="n"><span>${esc(w.name || w.file)}</span>${badges(fs)}</div>
+      <div class="f"><span class="kind">${esc(forge[w.kind] || w.kind)}</span>${esc(shortFile(w))} · ${pl(w.lines, 'line')} · ${pl(w.jobs.length, 'job')}</div>
+      <div class="bar" style="width:${width}%"><i style="width:${sh}%;background:var(--shell)"></i><i style="flex:1;background:var(--edge)"></i></div>
+    </div>`;
+  }).join('') + (R.delivery.length ? (() => {
+    const fs = R.delivery.flatMap(d => byFile[d.file] || []);
+    const k = c => R.delivery.filter(d => d.kind === c).length;
+    return `<div class="wf del ${current === 'delivery' ? 'on' : ''}" data-i="delivery">
+      <div class="n"><span>Delivery</span>${badges([...new Set(fs)])}</div>
+      <div class="f">${[k('dockerfile') && pl(k('dockerfile'), 'Dockerfile'), k('compose') && pl(k('compose'), 'Compose file'), k('chart') && pl(k('chart'), 'Helm chart')].filter(Boolean).join(' · ')}</div>
+    </div>`; })() : '') || '<div class="empty">No CI pipelines in this repository: no GitHub, Gitea or Forgejo workflows and no .gitlab-ci.yml.</div>';
+  document.querySelectorAll('.wf').forEach(el => el.onclick = () => { current = el.dataset.i === 'delivery' ? 'delivery' : wfs[+el.dataset.i]; selJob = null; drawList(); drawWF(); });
+}
+
+// ---- delivery: CI jobs on the left, what they build and deploy on the right
+const kindName = {dockerfile: 'Dockerfile', compose: 'Compose', chart: 'Helm chart'};
+function drawDelivery() {
+  const D = R.delivery, NW = 196, NH = 50, GX = 48, GY = 14, PAD = 16, CH = Math.floor((NW - 20) / 6.6);
+  const jobs = [...new Set(D.flatMap(d => d.usedBy || []))].sort();
+  // Files CI uses directly next to the jobs; Dockerfiles only a Compose file builds one further.
+  const byCompose = new Set(D.flatMap(d => d.builds || []));
+  const col = d => d.kind === 'dockerfile' && !(d.usedBy || []).length && byCompose.has(d.file) ? 2 : 1;
+  const cols = {0: jobs.map(j => ({id: 'J:' + j, job: j}))};
+  // Used files first, then the ones nothing builds.
+  [...D].sort((a, b) => (!(b.usedBy || []).length - !(a.usedBy || []).length) || a.file.localeCompare(b.file))
+    .forEach(d => (cols[col(d)] ||= []).push({id: 'D:' + d.file, d}));
+  const pos = {}; let H = 0, ncol = 0;
+  Object.entries(cols).forEach(([c, xs]) => { if (xs.length) ncol = Math.max(ncol, +c + 1); xs.forEach((n, r) => {
+    pos[n.id] = {x: PAD + c * (NW + GX), y: PAD + r * (NH + GY)}; H = Math.max(H, pos[n.id].y + NH + PAD); }); });
+  const W = PAD * 2 + ncol * (NW + GX) - GX;
+  let edges = '', nodes = '';
+  const edge = (a, b, cls) => { const p = pos[a], q = pos[b]; if (!p || !q) return;
+    const hl = selJob ? (selJob === a || selJob === b ? 'hl' : 'dim') : '';
+    const x1 = p.x + NW, y1 = p.y + NH / 2, y2 = q.y + NH / 2;
+    // In one column: a loop on the right side, from one file to the other.
+    const d = p.x === q.x ? `M${x1},${y1} C${x1 + 36},${y1} ${x1 + 36},${y2} ${x1},${y2}`
+      : (() => { const x2 = q.x, mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; })();
+    edges += `<path class="e ${hl} ${cls}" d="${d}"/>`; };
+  D.forEach(d => { (d.usedBy || []).forEach(j => edge('J:' + j, 'D:' + d.file, ''));
+    (d.builds || []).forEach(b => edge('D:' + d.file, 'D:' + b, 'wait')); });
+  const jobLabel = by => { const [f, id] = by.split('#'); const w = R.workflows.find(x => x.file === f); const j = w?.jobs.find(x => x.id === id); return [j?.name || id, w ? shortFile(w) : f]; };
+  Object.values(cols).flat().forEach(n => {
+    const p = pos[n.id]; let title, sub, cls = '', f = [];
+    if (n.job) { [title, sub] = jobLabel(n.job); cls = 'job'; }
+    else { const d = n.d; f = byFile[d.file] || [];
+      title = d.kind === 'chart' ? d.name : d.file; sub = kindName[d.kind] + (d.kind === 'dockerfile' ? ' · ' + pl(d.stages || 1, 'stage') + (d.user ? ' · user ' + d.user : ' · root') : d.kind === 'compose' ? ' · ' + pl((d.services || []).length, 'service') : '') + (d.usedBy?.length || D.some(x => (x.builds || []).includes(d.file) && x.usedBy?.length) ? '' : d.kind === 'dockerfile' ? ' · not built in CI' : ' · not used in CI');
+      cls = [worst(f), d.usedBy?.length || D.some(x => (x.builds || []).includes(d.file) && x.usedBy?.length) ? '' : 'idle'].join(' '); }
+    const short = title.length > CH ? '…' + title.slice(-(CH - 1)) : title;
+    const s2 = sub.length > CH + 4 ? sub.slice(0, CH + 3) + '…' : sub;
+    const cnt = f.length ? `<g class="cnt"><circle cx="${NW - 2}" cy="2" r="9" fill="var(--${worst(f)})"/><text x="${NW - 2}" y="5.5">${f.length}</text></g>` : '';
+    cls += (selJob === n.id ? ' sel' : '') + (flashJob === n.id ? ' flash' : '');
+    nodes += `<g class="node ${cls}" data-id="${esc(n.id)}" transform="translate(${p.x},${p.y})"><title>${esc(title)}</title><rect width="${NW}" height="${NH}"/>
+      <text x="10" y="20">${esc(short)}</text><text class="s" x="10" y="38">${esc(s2)}</text>${cnt}</g>`;
+  });
+  const linked = D.filter(d => d.usedBy?.length).length;
+  $('#canvas').innerHTML = `<h2>Delivery</h2>
+    <div class="sub">What CI builds and ships: ${linked} of ${pl(D.length, 'file')} are built or deployed by a CI job. Dashed: nothing in CI builds or uses it.</div>
+    <div class="legend"><span><i style="background:var(--high)"></i>high</span><span><i style="background:var(--medium)"></i>medium</span><span><i style="background:var(--low)"></i>low</span><span>left: CI jobs · right: Dockerfiles, Compose files and charts · click a node for details</span></div>
+    <svg width="${W + 12}" height="${H + 8}" style="overflow:visible">${edges}${nodes}</svg><div class="detail" id="detail"></div>`;
+  document.querySelectorAll('svg .node').forEach(n => n.onclick = () => { selJob = selJob === n.dataset.id ? null : n.dataset.id; flashJob = null; drawDelivery(); });
+  const d = D.find(x => 'D:' + x.file === selJob);
+  if (d) {
+    const chip = (xs, c) => (xs || []).map(x => `<span class="chip ${c || ''}">${esc(x)}</span>`).join('') || '<span style="color:var(--dim)">none</span>';
+    $('#detail').innerHTML = `<h3>${esc(d.kind === 'chart' ? d.name : d.file)}</h3><div class="kv">
+      <div>kind</div><div>${kindName[d.kind]}</div><div>file</div><div class="mono">${esc(d.file)} · ${pl(d.lines, 'line')}</div>
+      ${d.kind === 'dockerfile' ? `<div>stages</div><div>${d.stages}</div><div>runs as</div><div class="mono">${esc(d.user || 'root (no USER)')}</div>` : ''}
+      <div>images</div><div class="chips">${chip(d.images)}</div>
+      ${d.kind === 'compose' ? `<div>services</div><div class="chips">${chip(d.services)}</div><div>builds</div><div class="chips">${chip(d.builds, 'scr')}</div>` : ''}
+      <div>built by</div><div class="chips">${(d.usedBy || []).map(j => `<button class="gs enforced" data-job="${esc(j)}">${esc(jobLabel(j).join(' · '))} →</button>`).join(' ') || '<span style="color:var(--dim)">no CI job</span>'}</div>
+    </div>${(byFile[d.file] || []).map(f => card(f)).join('')}`;
+  } else {
+    const fs = [...new Set(D.flatMap(x => byFile[x.file] || []))];
+    $('#detail').innerHTML = '<h3>Findings in the delivery layer</h3>' + (fs.length ? fs.map(f => card(f)).join('') : '<div class="empty">Nothing found.</div>');
+  }
+}
+
+function drawWF() {
+  if (current === 'delivery') return drawDelivery();
+  const w = current;
+  if (!w) { $('#canvas').innerHTML = '<div class="empty">Pick a workflow on the left.</div>'; return; }
+  const fs = byFile[w.file] || [];
+  const NW = 210, NH = 50, GX = 70, GY = 14, PAD = 16;
+  const cols = {};
+  w.jobs.forEach(j => (cols[j.level] ||= []).push(j));
+  const pos = {};
+  let H = 0;
+  Object.keys(cols).forEach(l => cols[l].forEach((j, r) => {
+    pos[j.id] = {x: PAD + l * (NW + GX), y: PAD + r * (NH + GY)};
+    H = Math.max(H, pos[j.id].y + NH + PAD);
+  }));
+  const W = PAD * 2 + (Object.keys(cols).length) * (NW + GX) - GX;
+  const jf = {};
+  w.jobs.forEach(j => { jf[j.id] = byJob[w.file + '#' + j.id] || []; });
+  // which jobs are connected to the selected one
+  const up = {}, down = {};
+  w.jobs.forEach(j => [...(j.needs || []), ...(j.wait || [])].forEach(n => { (up[j.id] ||= []).push(n); (down[n] ||= []).push(j.id); }));
+  const rel = new Set();
+  if (selJob) {
+    const walk = (id, g) => { if (rel.has(id + g)) return; rel.add(id + g); rel.add(id); (g === 'u' ? up : down)[id]?.forEach(x => walk(x, g)); };
+    walk(selJob, 'u'); walk(selJob, 'd');
+  }
+  let edges = '', nodes = '';
+  // GitLab stage waits are drawn dashed, and only while they stay readable:
+  // ten jobs waiting for ten jobs is a hundred lines saying "next stage".
+  const waits = w.jobs.reduce((n, j) => n + (j.wait?.length || 0), 0);
+  const link = (n, j, kind) => {
+    const a = pos[n], b = pos[j.id];
+    if (!a || !b) return;
+    const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
+    const cls = (selJob ? (rel.has(n) && rel.has(j.id) ? 'hl' : 'dim') : '') + ' ' + kind;
+    edges += `<path class="e ${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
+  };
+  w.jobs.forEach(j => (j.needs || []).forEach(n => link(n, j, '')));
+  if (waits <= 60) w.jobs.forEach(j => (j.wait || []).forEach(n => link(n, j, 'wait')));
+  w.jobs.forEach(j => {
+    const p = pos[j.id], f = jf[j.id] || [];
+    const label = (j.name || j.id);
+    const short = label.length > 28 ? label.slice(0, 27) + '…' : label;
+    const bits = [pl(j.steps.length, 'step')];
+    if (j.inlineLines) bits.push(j.inlineLines + ' sh');
+    if (j.programs) bits.push(j.programs + ' prog');
+    if (j.secrets?.length) bits.push('🔑' + j.secrets.length);
+    if (j.environment) bits.push('⛨ ' + (j.environment.includes('${{') ? 'by expression' : j.environment));
+    if (j.uses) bits.push(j.uses.startsWith('trigger') ? 'triggers' : 'calls');
+    if (j.manual) bits.push('▶ manual');
+    let sub = bits.join(' · ');
+    if (sub.length > 34) sub = sub.slice(0, 33) + '…';
+    const cls = [worst(f), selJob === j.id ? 'sel' : '', selJob && !rel.has(j.id) ? 'dim' : '', flashJob === j.id ? 'flash' : ''].join(' ');
+    const cnt = f.length ? `<g class="cnt"><circle cx="${NW - 2}" cy="2" r="9" fill="var(--${worst(f)})"/><text x="${NW - 2}" y="5.5">${f.length}</text></g>` : '';
+    const tip = label + (f.length ? '\n' + f.map(x => '• ' + x.title).join('\n') : '');
+    nodes += `<g class="node ${cls}" data-id="${esc(j.id)}" transform="translate(${p.x},${p.y})">
+      <title>${esc(tip)}</title><rect width="${NW}" height="${NH}"/>
+      <text x="10" y="20">${esc(short)}</text><text class="s" x="10" y="38">${esc(sub)}</text>${cnt}</g>`;
+  });
+  const trig = (w.triggers || []).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  $('#canvas').innerHTML = `<h2>${esc(w.name || w.file)}</h2>
+    <div class="sub mono">${esc(w.file)} · ${pl(w.lines, 'line')} · ${fmt(w.inlineLines)} inline shell · ${pl(w.programs, 'program')} · ${pl(w.depth, 'stage')}${waits > 60 ? ' · stage order shown by columns' : ''}</div>
+    <div class="sub chips"><span class="chip">${esc(forge[w.kind] || w.kind)}</span>${trig}${w.kind === 'gitlab' ? ((w.files || []).length > 1 ? `<span class="chip scr" title="${esc(w.files.slice(1).join('\n'))}">${pl(w.files.length - 1, 'included file')}</span>` : '') : w.permsSet ? `<span class="chip">permissions: ${esc(w.perms)}</span>` : '<span class="chip">permissions: default</span>'}</div>
+    <div class="legend"><span><i style="background:var(--high)"></i>high</span><span><i style="background:var(--medium)"></i>medium</span><span><i style="background:var(--low)"></i>low</span><span>🔑 secrets · ⛨ environment gate · sh = lines of inline shell · click a job to follow its chain</span></div>
+    ${(whole[w.file] || []).length ? `<div class="whole">Whole workflow: ${whole[w.file].map(f => `<button data-fi="${R.findings.indexOf(f)}"><i style="background:var(--${f.sev})"></i>${esc(f.title)}</button>`).join('')}</div>` : ''}
+    <svg width="${W + 12}" height="${H + 8}" style="overflow:visible">${edges}${nodes}</svg>
+    <div class="detail" id="detail"></div>`;
+  document.querySelectorAll('svg .node').forEach(n => n.onclick = () => { selJob = selJob === n.dataset.id ? null : n.dataset.id; flashJob = null; drawWF(); });
+  document.querySelectorAll('.whole button').forEach(b => b.onclick = () => {
+    const f = R.findings[+b.dataset.fi];
+    $('#detail').innerHTML = card(f); $('#detail').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  });
+  drawDetail(w, fs);
+}
+
+function drawDetail(w, fs) {
+  const j = w.jobs.find(x => x.id === selJob);
+  if (!j) {
+    $('#detail').innerHTML = `<h3>Findings in this workflow</h3>` + (fs.length ? fs.map(f => card(f)).join('') : '<div class="empty">Nothing found.</div>');
+    return;
+  }
+  const mine = byJob[w.file + '#' + j.id] || [];
+  const chip = (xs, c) => (xs || []).map(x => `<span class="chip ${c}">${esc(x)}</span>`).join('') || '<span style="color:var(--dim)">none</span>';
+  const steps = j.steps.map(s => `<tr><td class="num mono">${s.line}</td><td>${esc(s.name || s.uses || '(unnamed)')}${s.uses && s.name ? `<div class="mono" style="color:var(--dim)">${esc(s.uses)}</div>` : ''}</td>
+    <td class="num">${s.runLines || ''}</td><td>${(s.programs || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}${(s.scripts || []).map(p => `<span class="chip scr">${esc(p)}</span>`).join('')}${s.coe ? '<span class="chip">continue-on-error</span>' : ''}</td></tr>`).join('');
+  $('#detail').innerHTML = `<h3>${esc(j.name || j.id)}</h3>
+    <div class="kv">
+      <div>job</div><div class="mono">${esc(j.id)} · ${esc(j.file || w.file)}:${j.line} · ${j.lines} lines</div>
+      ${j.stage ? `<div>stage</div><div class="mono">${esc(j.stage)}${j.manual ? ' · started by hand' : ''}</div>` : ''}
+      <div>runs on</div><div class="mono">${esc(j.runsOn || (j.uses ? j.uses : w.kind === 'gitlab' ? 'any runner (no tags)' : '?'))}</div>
+      <div>needs</div><div class="mono">${esc((j.needs || []).join(', ') || (j.wait?.length ? 'the whole stage before: ' + j.wait.slice(0, 6).join(', ') + (j.wait.length > 6 ? ' …' : '') : '—'))}</div>
+      <div>gate</div><div>${j.environment ? `<span class="chip env">${esc(j.environment)}</span>` : '<span style="color:var(--dim)">no environment</span>'}</div>
+      ${w.kind === 'gitlab' ? '' : `<div>permissions</div><div class="mono">${esc(j.permsSet ? j.perms : 'from workflow')}</div>`}
+      <div>condition</div><div class="mono">${esc(j.if ? (j.if.length > 220 ? j.if.slice(0, 220) + '… (' + j.if.length + ' chars)' : j.if) : '—')}</div>
+      <div>${w.kind === 'gitlab' ? 'credentials' : 'secrets'}</div><div class="chips">${chip(j.secrets, 'sec')}</div>
+      <div>scripts</div><div class="chips">${chip(j.scripts, 'scr')}</div>
+      ${(() => { const g = R.guards.filter(x => x.by === w.file + '#' + j.id); return g.length ? `<div>agent rules</div><div class="chips">${g.map(x => `<span class="gs ${x.status}" title="${esc(x.file + ':' + x.line + ' — ' + x.text)}">${x.status === 'enforced' ? '✓ ' : ''}${esc(x.cmd || x.say)}</span>`).join(' ')}</div>` : ''; })()}
+    </div>
+    ${mine.map(f => card(f)).join('')}
+    <table><tr><th class="num">line</th><th>step</th><th class="num">shell</th><th></th></tr>${steps}</table>`;
+}
+
+function card(f, n) {
+  const m = onMap(f);
+  return `<div class="finding ${f.sev}"><div class="t">${n ? `<span class="n">${n}</span>` : ''}${esc(f.title)}<span class="layer">${esc(f.layer)}</span>${f.new ? '<span class="newchip" title="Not in the last different scan">new</span>' : ''}</div>
+    <div class="w mono">${esc(f.file)}${f.line ? ':' + f.line : ''}${f.job ? ' · job ' + esc(f.job) : ''}</div>
+    ${f.detail ? `<div class="d">${esc(f.detail)}</div>` : ''}${f.fix ? `<div class="x">${esc(f.fix)}</div>` : ''}
+    ${m ? `<div class="go"><button data-show="${R.findings.indexOf(f)}">Show on map →</button></div>` : ''}</div>`;
+}
+
+// "Show on map": open the workflow, light the job, bring it into view.
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-show]');
+  if (!b) return;
+  const f = R.findings[+b.dataset.show], p = onMap(f);
+  if (delFiles.has(p.file)) { current = 'delivery'; selJob = 'D:' + p.file; flashJob = 'D:' + p.file; }
+  else {
+    current = wfs.find(w => w.file === p.file); selJob = null;
+    flashJob = places(f).find(x => x.file === p.file && x.job)?.job || null;
+  }
+  document.querySelector('nav button[data-tab=map]').click();
+  drawList(); drawWF();
+  if (flashJob) setTimeout(() => {
+    const n = document.querySelector(`svg .node[data-id="${CSS.escape(flashJob)}"]`);
+    n?.scrollIntoView({behavior: 'smooth', block: 'center', inline: 'center'});
+  }, 30);
+  else $('#canvas').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+
+// ---- findings
+const layers = [['all', 'All'], ['danger', 'Dangerous'], ['paper', 'On paper only'], ['slow', 'Slows the build'], ['hanging', 'Hanging'], ['tangle', 'Tangled']];
+if (R.since) layers.push(['new', 'New']);
+let layer = 'all';
+document.addEventListener('click', e => { if (e.target.closest('#changes')) { e.preventDefault(); layer = 'new'; drawFindings(); document.querySelector('nav button[data-tab=findings]').click(); } });
+function drawFindings() {
+  const pick = l => f => l === 'all' || (l === 'new' ? f.new : f.layer === l);
+  const count = l => R.findings.filter(pick(l)).length;
+  $('#filters').innerHTML = layers.map(([k, n]) => `<button data-l="${k}" class="${k === layer ? 'on' : ''}">${n} · ${count(k)}</button>`).join('');
+  document.querySelectorAll('#filters button').forEach(b => b.onclick = () => { layer = b.dataset.l; drawFindings(); });
+  const fs = R.findings.filter(pick(layer));
+  const gone = (layer === 'all' || layer === 'new') && R.fixed.length ? `<h3 style="margin-top:22px">Fixed since ${esc(new Date(R.since).toLocaleString())}</h3>` +
+    R.fixed.map(f => `<div class="finding fixed"><div class="t">${esc(f.title)}</div><div class="w mono">${esc(f.file || '')}</div></div>`).join('') : '';
+  $('#flist').innerHTML = (fs.map(f => card(f)).join('') || '<div class="empty">Nothing here.</div>') + gone;
+}
+
+// ---- agent rules against CI
+const gsText = {enforced: 'checked', advisory: 'runs, does not guard', outside: 'not visible here', paper: 'on paper only'};
+function drawGuards() {
+  const G = R.guards;
+  if (!G.length) { $('#guards').innerHTML = ''; return; }
+  const ok = G.filter(g => g.status === 'enforced').length;
+  const jobName = by => { const [f, id] = by.split('#'); const w = R.workflows.find(x => x.file === f); const j = w?.jobs.find(x => x.id === id); return (j?.name || id) + (w ? ' · ' + shortFile(w) : ''); };
+  $('#guards').innerHTML = `<h3>Agent rules against CI</h3>
+    <p><span class="meter"><i style="width:${100 * ok / G.length}%"></i></span>${ok} of ${pl(G.length, 'rule')} that agents are given are checked by a CI job on every change. The rest hold only while an agent remembers them.</p>
+    <table><tr><th>rule</th><th>written in</th><th>CI</th></tr>` +
+    G.map(g => `<tr><td>${g.cmd ? `<span class="mono">${esc(g.cmd)}</span>` : esc(g.say)}<div style="color:var(--dim);font-size:12px">${esc(g.text.length > 140 ? g.text.slice(0, 139) + '…' : g.text)}</div></td>
+      <td class="mono" style="white-space:nowrap">${esc(g.file)}:${g.line}${g.more ? `<div style="color:var(--dim)">+${g.more} more</div>` : ''}</td>
+      <td>${g.by && wfFiles.has(g.by.split('#')[0]) ? `<button class="gs ${g.status}" data-job="${esc(g.by)}">${gsText[g.status]} · ${esc(jobName(g.by))} →</button>` : `<span class="gs ${g.status}">${gsText[g.status]}${g.by && !wfFiles.has(g.by.split('#')[0]) ? ' · ' + esc(g.by.split('#')[1] || g.by) : ''}</span>`}
+      ${g.why ? `<div style="color:var(--dim);font-size:12px;margin-top:2px">${esc(g.why)}</div>` : ''}</td></tr>`).join('') + '</table>';
+}
+// A rule's CI job: open its workflow on the map and light the job.
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-job]');
+  if (!b) return;
+  const [f, id] = b.dataset.job.split('#');
+  current = wfs.find(w => w.file === f); selJob = id; flashJob = id;
+  document.querySelector('nav button[data-tab=map]').click();
+  drawList(); drawWF();
+  setTimeout(() => document.querySelector(`svg .node[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({behavior: 'smooth', block: 'center', inline: 'center'}), 30);
+});
+
+// ---- rules
+function drawRules() {
+  const rows = R.rules.filter(r => r.auto || r.missing?.length || r.imperatives >= 5)
+    .sort((a, b) => (b.auto - a.auto) || ((b.missing?.length || 0) - (a.missing?.length || 0)) || b.imperatives - a.imperatives);
+  $('#rtable').innerHTML = `<tr><th>file</th><th>read by</th><th class="num">lines</th><th class="num">orders</th><th class="num">paths</th><th class="num">dead</th><th class="num" title="Bare names, runtime files or paths into other repositories: not checked here">elsewhere</th><th>dead references</th></tr>` +
+    rows.map(r => `<tr><td class="mono">${esc(r.file)}${(r.blocks || []).map(b => `<div><span class="chip">pasted block: ${esc(b)}</span></div>`).join('')}</td>
+      <td style="white-space:nowrap">${r.auto ? '<span class="chip env" title="Loaded by coding agents on every task">agents</span>' : 'people'}</td>
+      <td class="num">${r.lines}</td><td class="num">${r.imperatives}</td><td class="num">${r.refs}</td>
+      <td class="num" style="color:${r.missing?.length ? 'var(--medium)' : 'inherit'}">${r.missing?.length || 0}</td>
+      <td class="num" style="color:var(--dim)" title="${esc((r.elsewhere || []).join(', '))}">${r.elsewhere?.length || ''}</td>
+      <td class="mono" style="color:var(--dim)">${esc((r.missing || []).slice(0, 6).join(', '))}${(r.missing || []).length > 6 ? ' …' : ''}</td></tr>`).join('') +
+    `<tr><td colspan="8" style="color:var(--dim)">${R.rules.length - rows.length} other documents have no orders and no dead references.</td></tr>`;
+}
+
+current = wfs[0] || null;
+drawList(); drawWF(); drawFindings(); drawGuards(); drawRules();
+</script>
+</body>
+</html>

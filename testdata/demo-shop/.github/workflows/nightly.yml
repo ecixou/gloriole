@@ -1,0 +1,20 @@
+name: Nightly
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+jobs:
+  report:
+    runs-on: [self-hosted, prod]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node - <<'JS'
+          const fs = require("fs");
+          const rows = fs.readFileSync("usage.csv", "utf8").split("\n");
+          console.log(rows.length + " rows");
+          JS
+  cleanup:
+    runs-on: [self-hosted, prod]
+    steps:
+      - run: ./scripts/rollback.sh --dry-run

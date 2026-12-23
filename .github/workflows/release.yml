@@ -1,0 +1,24 @@
+name: release
+# A tag such as v0.1.0 builds Gloriole for Linux, macOS and Windows and
+# publishes the archives with their checksums as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: VERSION="${GITHUB_REF_NAME#v}" bash scripts/release.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "Gloriole $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,23 @@
+name: ci
+# Tests on every push and pull request, then Gloriole maps its own
+# repository and fails on anything medium or worse.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./... && go test ./...
+      - run: go run . . -o gloriole.html -sarif gloriole.sarif -fail-on medium

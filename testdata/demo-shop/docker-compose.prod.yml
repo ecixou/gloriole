@@ -1,0 +1,10 @@
+services:
+  shop:
+    build: .
+    ports: ["8080:8080"]
+  worker:
+    image: registry.example.dev/shop-worker:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      QUEUE_PASSWORD: Kx7-pq92-Lm4z-Tr81

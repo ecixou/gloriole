@@ -1,0 +1,35 @@
+# Test pipeline only: vet, tests and a map of this repository on every push.
+# Releases are built on GitHub (.github/workflows/release.yml).
+# Works on a Docker runner (image below) and on a shell runner: if the machine
+# has no Go, the official release is fetched once into ~/.cache/gloriole.
+stages: [test]
+
+default:
+  image: golang:1.26
+  interruptible: true
+  timeout: 15m
+
+test:
+  stage: test
+  tags: [linux]
+  before_script:
+    - |
+      if ! command -v go >/dev/null 2>&1; then
+        V=$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -1)
+        case "$(uname -m)" in aarch64|arm64) A=arm64 ;; *) A=amd64 ;; esac
+        G="$HOME/.cache/gloriole/$V-$A"
+        if [ ! -x "$G/go/bin/go" ]; then
+          mkdir -p "$G"
+          curl -fsSL "https://go.dev/dl/$V.linux-$A.tar.gz" | tar -xz -C "$G"
+        fi
+        export PATH="$G/go/bin:$PATH"
+      fi
+    - go version
+  script:
+    - go vet ./...
+    - go test ./...
+    - go run . . -o gloriole.html -sarif gloriole.sarif -fail-on medium
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths: [gloriole.html, gloriole.sarif]

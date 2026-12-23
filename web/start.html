@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gloriole</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('gloriole-theme') || 'dark';</script>
+<style>
+:root{--bg:#0f1216;--panel:#161b21;--panel2:#1c232b;--line:#2a333d;--text:#dde3ea;--dim:#8b97a5;--accent:#d8b45a;
+--high:#ef6461;--medium:#e8a33d;--low:#6aa7d8;--glow:#d8b45a22}
+:root[data-theme=light]{--bg:#f4f1ea;--panel:#fffdf8;--panel2:#f1ece1;--line:#ddd5c4;--text:#22262b;--dim:#6c7480;--accent:#a87b12;
+--high:#c9403d;--medium:#b96f0b;--low:#2f6fa6;--glow:#a87b1218}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.top{display:flex;justify-content:flex-end;padding:14px 22px}
+.theme{background:none;border:1px solid var(--line);color:var(--dim);border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+.wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:6vh 22px 40px}
+.halo{width:92px;height:92px;margin-bottom:14px}
+.halo circle.r{fill:none;stroke:var(--accent);stroke-width:3}
+.halo circle.g{fill:var(--glow)}
+.halo path{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round}
+h1{margin:0;font-size:34px;letter-spacing:1px;font-weight:600}
+h1 b{color:var(--accent);font-weight:600}
+.lead{color:var(--dim);max-width:560px;text-align:center;margin:8px 0 30px}
+form{display:flex;gap:8px;width:min(680px,100%)}
+input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 15px;font:inherit;font-size:15px;outline:none}
+input:focus{border-color:var(--accent)}
+button.go{background:var(--accent);color:#14110a;border:0;border-radius:10px;padding:0 22px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+button.go:disabled{opacity:.6;cursor:wait}
+.hint{color:var(--dim);font-size:13px;margin-top:10px;width:min(680px,100%)}
+.hint code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.err{display:none;margin-top:14px;width:min(680px,100%);background:var(--panel);border:1px solid var(--high);border-left-width:4px;border-radius:8px;padding:10px 13px;white-space:pre-wrap}
+.busy{display:none;margin-top:18px;color:var(--dim);align-items:center;gap:10px}
+.busy i{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.recent{width:min(680px,100%);margin-top:38px}
+.recent h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);font-weight:500;margin:0 0 8px}
+.recent a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:6px}
+.recent a:hover{border-color:var(--accent)}
+.recent .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent .s{color:var(--dim);font-size:12px}
+.b{font-size:11px;padding:0 7px;border-radius:9px;font-weight:600}
+.b.high{background:#ef646133;color:var(--high)}.b.medium{background:#e8a33d33;color:var(--medium)}.b.low{background:#6aa7d833;color:var(--low)}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<div class="top"><button class="theme" id="theme"></button></div>
+<div class="wrap">
+  <svg class="halo" viewBox="0 0 92 92" aria-hidden="true">
+    <circle class="g" cx="46" cy="46" r="40"/>
+    <circle class="r" cx="46" cy="46" r="36"/>
+    <path d="M24 58 L36 46 L46 52 L58 36 L68 44"/>
+  </svg>
+  <h1><b>Gloriole</b></h1>
+  <p class="lead">A map of your CI/CD, the scripts it runs and the rules written for AI agents, with what will hang, slow down or break the release. No AI inside.</p>
+  <form id="f" autocomplete="off">
+    <input id="src" placeholder="Folder on this computer, or a git address" autofocus spellcheck="false">
+    <button class="go" id="go">Analyze</button>
+  </form>
+  <div class="hint">For example <code>~/src/my-service</code>, <code>D:\work\api</code>, <code>github.com/owner/repo</code> or <code>git@host:team/repo.git</code>. A git address is cloned read-only into a temporary folder and removed after the scan.</div>
+  <div class="busy" id="busy"><i></i><span id="busymsg"></span></div>
+  <div class="err" id="err"></div>
+  <div class="recent" id="recent"></div>
+</div>
+<footer>Gloriole /*VERSION*/ · by ECIX · runs on this computer only</footer>
+<script>
+const $ = id => document.getElementById(id);
+const themeBtn = $('theme');
+function paintTheme(){ themeBtn.textContent = document.documentElement.dataset.theme === 'light' ? '☾ Night' : '☀ Day'; }
+themeBtn.onclick = () => {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t; localStorage.setItem('gloriole-theme', t); paintTheme();
+};
+paintTheme();
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const remote = s => /^(https:\/\/|ssh:\/\/|git@)|^(github\.com|gitlab\.com|codeberg\.org|bitbucket\.org)\//.test(s);
+
+async function loadRecent(){
+  const r = await fetch('/recent'); const xs = await r.json();
+  if (!xs.length) { $('recent').innerHTML = ''; return; }
+  $('recent').innerHTML = '<h2>This session</h2>' + xs.map(x =>
+    `<a href="/r/${esc(x.id)}"><span class="n">${esc(x.repo)}</span>` +
+    (x.high ? `<span class="b high">${x.high}</span>` : '') + (x.medium ? `<span class="b medium">${x.medium}</span>` : '') +
+    (x.low ? `<span class="b low">${x.low}</span>` : '') + `<span class="s">${x.secs.toFixed(1)}s</span></a>`).join('');
+}
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const src = $('src').value.trim();
+  if (!src) { $('src').focus(); return; }
+  localStorage.setItem('gloriole-last', src);
+  $('err').style.display = 'none';
+  $('go').disabled = true; $('busy').style.display = 'flex';
+  $('busymsg').textContent = remote(src) ? 'Cloning and reading…' : 'Reading the repository…';
+  try {
+    const r = await fetch('/scan', {method:'POST', headers:{'Content-Type':'application/json','X-Gloriole':'1'}, body: JSON.stringify({src})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'The scan failed.');
+    location.href = '/r/' + j.id;
+  } catch (err) {
+    $('err').textContent = err.message; $('err').style.display = 'block';
+    $('go').disabled = false; $('busy').style.display = 'none';
+  }
+};
+$('src').value = localStorage.getItem('gloriole-last') || '';
+loadRecent();
+</script>
+</body>
+</html>

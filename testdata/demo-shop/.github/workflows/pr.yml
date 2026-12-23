@@ -1,0 +1,32 @@
+name: PR checks
+on:
+  pull_request_target:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Lint
+        continue-on-error: true
+        run: npm run lint
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test || true
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Announce
+        run: echo "Checking ${{ github.event.pull_request.title }}"
+      - uses: some-org/auto-label@v2
